@@ -35,4 +35,13 @@ check("last mate leaves → dissolved", (as(3, "select public.party_leave()"), i
 check("expired invite", (psql(`insert into public.party_invites (from_id, to_id, created_at) values ('${U(5)}', '${U(2)}', now() - interval '5 minutes')`), as(2, `select public.party_answer('${U(5)}', true)`).reason), "expired");
 psql(`update public.party_bonus set until = now() - interval '1 second'`);
 check("bonus gone once expired and partyless", psql(`select public.party_mates_allowed('${U(4)}')`), "0");
+// an invite sent before the inviter joined someone else's party must not let the invitee slip into that party
+psql(`delete from public.party_members; delete from public.parties; delete from public.party_invites;`);
+as(3, `select public.party_invite('${U(5)}')`);                          // 3 (partyless) invites 5
+as(1, `select public.party_invite('${U(3)}')`); as(3, `select public.party_answer('${U(1)}', true)`); // 3 joins 1's party
+check("stale invite from a non-leader refused", as(5, `select public.party_answer('${U(3)}', true)`).reason, "expired");
+check("5 not in 1's party", members(1), ["P1", "P3"]);
+// signed-out callers can't reach the party RPCs at all
+check("anon can't run party RPCs", psql(`select count(*) from (values ('party_invite(uuid)'), ('party_answer(uuid,boolean)'), ('party_leave()'), ('party_kick(uuid)')) f(sig)
+  where has_function_privilege('anon', 'public.' || sig, 'execute')`), "0");
 console.log("fails", JSON.stringify(fails, null, 1));

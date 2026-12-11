@@ -100,11 +100,11 @@ function loadGame(htmlPath, opts = {}){
     setTimeout: (f) => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
     localStorage: { _s: {}, getItem(k){ return this._s[k] ?? null; }, setItem(k, v){ this._s[k] = String(v); }, removeItem(k){ delete this._s[k]; } },
     AudioContext, webkitAudioContext: AudioContext, Audio,
-    fetch: () => Promise.reject(new Error("no fetch in harness")), location: { protocol: "https:" },
+    fetch: () => Promise.reject(new Error("no fetch in harness")), location: { protocol: "https:", origin: "https://localhost", pathname: "/", search: "", hash: "", href: "https://localhost/" }, history: { replaceState(){} },
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
     addEventListener(t, f){ (windowListeners[t] = windowListeners[t] || []).push(f); },
     removeEventListener(){},
-    Math: Object.create(Math), JSON, Date: Object.assign(function(...a){ return new Date(...(a.length ? a : [1.7e12 + clock.t])); }, { now: () => 1.7e12 + clock.t, parse: Date.parse, UTC: Date.UTC }), Set, Map, Array, Object, Number, String, Boolean, Promise, Proxy,
+    Math: Object.create(Math), JSON, Date: Object.assign(function(...a){ return new Date(...(a.length ? a : [1.7e12 + clock.t])); }, { now: () => 1.7e12 + clock.t, parse: Date.parse, UTC: Date.UTC }), Set, Map, Array, Object, Number, String, Boolean, Promise, Proxy, URLSearchParams,
     Uint8ClampedArray, Float32Array, parseInt, parseFloat, isNaN, isFinite, Infinity, NaN
   };
   ctx.window = ctx;
