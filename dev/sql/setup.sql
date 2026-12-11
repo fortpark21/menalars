@@ -744,6 +744,8 @@ begin
   if not p_accept then return jsonb_build_object('ok', true, 'state', 'declined'); end if;
   if public.party_of(me) is not null then return jsonb_build_object('ok', false, 'reason', 'inparty'); end if;
   pid := public.party_of(p_from);
+  -- the inviter may have joined someone else's party after sending this invite: only a leader's invite still counts
+  if pid is not null and (select leader from public.parties where id = pid) <> p_from then return jsonb_build_object('ok', false, 'reason', 'expired'); end if;
   if pid is null then
     insert into public.parties (leader) values (p_from) returning id into pid;
     insert into public.party_members (user_id, party_id, joined_at) values (p_from, pid, now() - interval '1 second'); -- the leader joined first
@@ -781,6 +783,7 @@ begin
   perform public.party_touch(pid);
   return jsonb_build_object('ok', true);
 end $$;
+revoke execute on function public.party_invite(uuid), public.party_answer(uuid, boolean), public.party_leave(), public.party_kick(uuid) from public, anon;
 grant execute on function public.party_invite(uuid), public.party_answer(uuid, boolean), public.party_leave(), public.party_kick(uuid) to authenticated;
 
 -- Heartbeat + mailbox: marks me online at this map, hands over (and deletes) whispers sent to me,
