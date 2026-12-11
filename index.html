@@ -5394,7 +5394,7 @@ const NET_CONFIG = { url: "https://oidvrclhnndjnhjfcvyp.supabase.co", anonKey: "
 const NET_ONLINE = !!(NET_CONFIG.url && NET_CONFIG.anonKey);
 // Bump by 1 on EVERY upload. Open tabs notice a newer file and offer a refresh; the server's
 // app_config.min_version (SQL block) can force everything below it to refresh before saving again.
-const GAME_VERSION = 74;
+const GAME_VERSION = 75;
 const NET_AUTH_KEY = "menalars_auth_v1";  // this browser's login (refresh token) — the save itself lives on the server
 const NET_MOVE_SEND_MS = 250;   // position updates while walking (4/s) — the main Realtime message cost
 const NET_MIN_SEND_MS = 100;    // floor between any two presence messages
@@ -18901,5 +18901,6 @@ grant execute on function public.market_list(uuid, bigint, text, text, int, bigi
   public.market_buy(uuid, bigint, bigint, bigint), public.market_claim(uuid, bigint), public.market_search(jsonb),
   public.market_home(), public.market_history(text) to authenticated;
 ------------------------------------------------------------------------------------------------ -->
+<script data-goatcounter="https://fortpark21.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
